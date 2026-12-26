@@ -144,8 +144,8 @@ export default {
       return json({
         ok: true,
         service: "pi-agent-harness-validator",
-        version: "1.0.0",
-        repo: "https://github.com/TheMoonlightLabs/pi-agent-harness",
+        version: "1.1.0",
+        repo: "https://github.com/TheMoonlightLabs/pi-harness-kit",
         routes: ["GET /health", "GET /api/rubric", "POST /api/validate/skill", "POST /api/validate/dag", "POST /api/validate/patch"],
       });
     }
