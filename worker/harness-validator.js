@@ -27,9 +27,14 @@ function validateSkill(content) {
   if (typeof content !== "string" || !content.trim()) {
     return { ok: false, error: "content must be a non-empty markdown string" };
   }
-  const hasFrontmatter = /^---\s*\n[\s\S]*?\n---/.test(content);
-  const hasName = /^---\s*\n[\s\S]*?name:\s*\S+[\s\S]*?\n---/.test(content);
-  const hasDesc = /^---\s*\n[\s\S]*?description:\s*\S+[\s\S]*?\n---/.test(content);
+  if (content.length > 262_144) {
+    return { ok: false, error: "content exceeds 256KB limit" };
+  }
+  const fmMatch = content.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  const fmBody = fmMatch ? fmMatch[1] : "";
+  const hasFrontmatter = Boolean(fmMatch);
+  const hasName = hasFrontmatter && /^name:\s*\S+/m.test(fmBody);
+  const hasDesc = hasFrontmatter && /^description:\s*\S+/m.test(fmBody);
   const headings = (content.match(/^#{1,3}\s+.+$/gm) || []).length;
   const codeBlocks = (content.match(/```[\s\S]*?```/g) || []).length;
   const words = content.trim().split(/\s+/).length;
@@ -95,7 +100,10 @@ function validateDag(dag) {
     const it = byId.get(id);
     return it.status === "planned" && it.deps.every((d) => byId.get(d).status === "done");
   });
-  const criticalPathLength = Math.max(0, ...depth.values());
+  let criticalPathLength = 0;
+  for (const d of depth.values()) {
+    if (d > criticalPathLength) criticalPathLength = d;
+  }
   return { ok: true, total: byId.size, topologicalOrder: topo, ready, criticalPathLength };
 }
 
@@ -144,7 +152,7 @@ export default {
       return json({
         ok: true,
         service: "pi-agent-harness-validator",
-        version: "1.1.0",
+        version: "1.2.1",
         repo: "https://github.com/TheMoonlightLabs/pi-harness-kit",
         routes: ["GET /health", "GET /api/rubric", "POST /api/validate/skill", "POST /api/validate/dag", "POST /api/validate/patch"],
       });
