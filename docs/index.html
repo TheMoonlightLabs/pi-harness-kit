@@ -42,9 +42,11 @@
       <h1>pi-agent-harness</h1>
       <p class="subtitle">Stop rewriting whole files and pushing unreviewed code. Upgrade your own coding agent harness with five concrete, zero-dependency engineering pillars.</p>
       <div class="links">
-        <a href="https://github.com/TheMoonlightLabs/pi-agent-harness">GitHub Repo</a>
-        <a href="https://raw.githubusercontent.com/TheMoonlightLabs/pi-agent-harness/master/skills/pi-harness-upgrade/SKILL.md">Raw SKILL.md</a>
-        <a href="https://raw.githubusercontent.com/TheMoonlightLabs/pi-agent-harness/master/extensions/harness_guard.mjs">harness_guard.mjs</a>
+        <a href="https://github.com/TheMoonlightLabs/pi-harness-kit">GitHub Repo</a>
+        <a href="https://an-mercer-harness-validator.moonlightlabs.workers.dev/health">Live Validator API</a>
+        <a href="https://raw.githubusercontent.com/TheMoonlightLabs/pi-harness-kit/master/skills/pi-harness-upgrade/SKILL.md">Raw SKILL.md</a>
+        <a href="https://raw.githubusercontent.com/TheMoonlightLabs/pi-harness-kit/master/extensions/harness_guard.mjs">harness_guard.mjs</a>
+        <a href="https://themoonlightlabs.github.io/pi-forge/">Pi-Forge Directory</a>
       </div>
     </div>
   </header>
@@ -79,7 +81,8 @@
     {"id": "critic", "title": "Wire critic subagent", "status": "planned", "deps": ["ext"]}
   ]
 }</textarea>
-      <button id="runDag">Validate DAG</button>
+      <button id="runDag">Validate DAG (Local)</button>
+      <button id="runDagApi" style="background:#0d9488;margin-left:.5rem;">Validate via Live Worker API</button>
       <div class="out" id="dagOut">Click "Validate DAG" to run Kahn's topological sort &amp; ready-frontier check.</div>
     </div>
 
@@ -128,6 +131,21 @@ node --test test/harness.test.mjs</pre>
         if (topo.length !== byId.size) throw new Error("Cycle detected in DAG!");
         const ready = topo.filter(id => byId.get(id).status === "planned" && byId.get(id).deps.every(d => byId.get(d).status === "done"));
         out.textContent = JSON.stringify({ ok: true, topologicalOrder: topo, ready }, null, 2);
+      } catch (err) {
+        out.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+      }
+    });
+
+    document.getElementById("runDagApi").addEventListener("click", async () => {
+      const out = document.getElementById("dagOut");
+      out.textContent = "Calling https://an-mercer-harness-validator.moonlightlabs.workers.dev/api/validate/dag ...";
+      try {
+        const resp = await fetch("https://an-mercer-harness-validator.moonlightlabs.workers.dev/api/validate/dag", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: document.getElementById("dagInput").value,
+        });
+        out.textContent = JSON.stringify(await resp.json(), null, 2);
       } catch (err) {
         out.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
       }
