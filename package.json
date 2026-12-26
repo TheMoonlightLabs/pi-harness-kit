@@ -1,0 +1,15 @@
+{
+  "name": "pi-harness-kit",
+  "version": "1.3.0",
+  "description": "Zero-dep Pi-style coding agent harness starter kit: surgical edit patching, DAG checklists, builder->critic verification loops, self-upgrading Pi extensions, and mid-work peer awareness.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TheMoonlightLabs/pi-harness-kit"
+  },
+  "scripts": {
+    "test": "node --test test/harness.test.mjs"
+  },
+  "dependencies": {}
+}
