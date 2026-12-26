@@ -152,9 +152,30 @@ export default {
       return json({
         ok: true,
         service: "pi-agent-harness-validator",
-        version: "1.2.1",
+        version: "1.3.0",
         repo: "https://github.com/TheMoonlightLabs/pi-harness-kit",
-        routes: ["GET /health", "GET /api/rubric", "POST /api/validate/skill", "POST /api/validate/dag", "POST /api/validate/patch"],
+        routes: ["GET /health", "GET /openapi.json", "GET /api/rubric", "POST /api/validate/skill", "POST /api/validate/dag", "POST /api/validate/patch"],
+      });
+    }
+
+    if (request.method === "GET" && p === "/openapi.json") {
+      return json({
+        openapi: "3.1.0",
+        info: {
+          title: "pi-agent-harness-validator",
+          version: "1.3.0",
+          description: "Zero-dep Cloudflare Worker API validating SKILL.md packs, DAG checklists, and surgical multi-hunk edits.",
+          license: { name: "MIT" },
+        },
+        servers: [{ url: "https://an-mercer-harness-validator.moonlightlabs.workers.dev" }],
+        paths: {
+          "/health": { get: { summary: "Service health and route manifest" } },
+          "/openapi.json": { get: { summary: "OpenAPI 3.1.0 specification" } },
+          "/api/rubric": { get: { summary: "Builder->Critic weighted verification rubric" } },
+          "/api/validate/skill": { post: { summary: "Validate SKILL.md frontmatter, headings, and runnable blocks" } },
+          "/api/validate/dag": { post: { summary: "Run Kahn topological sort, cycle detection, and ready-frontier on DAG JSON" } },
+          "/api/validate/patch": { post: { summary: "Dry-run validate surgical multi-hunk exact-match edits" } },
+        },
       });
     }
 
